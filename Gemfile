@@ -24,7 +24,7 @@ gem 'oauth-plugin',            git: 'https://github.com/CartoDB/oauth-plugin.git
 gem 'hiredis',                 '~> 0.6.1'
 gem 'redis',                   '~> 3.3.5'
 
-gem 'nokogiri',                '~> 1.10'
+gem 'nokogiri',                '~> 1.8.2'
 gem 'statsd-client',           '0.0.7', require: 'statsd'
 gem 'aws-sdk-acmpca',          '~> 1'
 gem 'aws-sdk-s3',              '~> 1'
