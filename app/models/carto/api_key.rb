@@ -68,13 +68,13 @@ module Carto
     validate :valid_default_public_key, if: :default_public?
 
     after_create :setup_db_role, if: ->(k) { k.needs_setup? && !k.skip_role_setup }
-    after_create :create_remote_do_api_key, if: ->(api_key) { api_key.master? }
+    after_create :create_remote_do_api_key, if: ->(api_key) { api_key.master? && Cartodb::Central.message_broker_sync_enabled? }
 
     after_save { remove_from_redis(redis_key(token_was)) if token_changed? }
     after_save { invalidate_cache if token_changed? }
     after_save :add_to_redis, if: :valid_user?
     after_save :save_cdb_conf_info, unless: :skip_cdb_conf_info?
-    after_save :regenerate_remote_do_api_key, if: ->(k) { k.master? && k.token_changed? }
+    after_save :regenerate_remote_do_api_key, if: ->(k) { k.master? && k.token_changed? && Cartodb::Central.message_broker_sync_enabled? }
 
     after_destroy :reassign_owner, :drop_db_role, if: ->(k) { k.needs_setup? && !k.skip_role_setup }
     after_destroy :remove_from_redis

@@ -25,6 +25,7 @@ gem 'hiredis',                 '~> 0.6.1'
 gem 'redis',                   '~> 3.3.5'
 
 gem 'nokogiri',                '~> 1.8.2'
+#gem 'nokogiri',                '~> 1.10.5'
 gem 'statsd-client',           '0.0.7', require: 'statsd'
 gem 'aws-sdk-acmpca',          '~> 1'
 gem 'aws-sdk-s3',              '~> 1'
@@ -42,6 +43,8 @@ gem 'net-ldap',                '0.16.0'
 gem 'json-schema',             '2.1.9'
 
 gem 'mime-types',              '3.1'
+
+#gem 'google-protobuf',         '~> 3.11'
 
 group :production, :staging do
   gem 'unicorn',               '4.8.2'
