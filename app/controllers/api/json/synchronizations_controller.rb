@@ -210,6 +210,10 @@ class Api::Json::SynchronizationsController < Api::ApplicationController
       create_visualization:   ["true", true].include?(params[:create_vis])
     }
 
+    if params[:remote_visualization_id].blank? && !Carto::ProxyGuard.remote_sources_enabled?
+      raise Carto::UrlValidator::InvalidUrlError, params[:url].to_s # vps: URL/connector syncs disabled
+    end
+
     if params[:remote_visualization_id].present?
       external_source = get_external_source(params[:remote_visualization_id])
       options.merge!(data_source: external_source.import_url.presence)
@@ -218,7 +222,7 @@ class Api::Json::SynchronizationsController < Api::ApplicationController
       options[:service_item_id] = connector_parameters
     else
       url = params[:url]
-      validate_url!(url) unless Rails.env.development? || Rails.env.test? || url.nil? || url.empty?
+      validate_url!(url) unless url.nil? || url.empty?
       options.merge!(data_source: url)
     end
 

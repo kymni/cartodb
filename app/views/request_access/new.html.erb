@@ -1,0 +1,17 @@
+<%= render layout: 'request_access/page' do %>
+  <h1>Request access</h1>
+  <p>Accounts on this server are created by the administrator. Tell us a little about yourself and we'll get back to you by email.</p>
+  <% if @error %><p class="error"><%= @error %></p><% end %>
+  <%= form_tag request_access_path, method: :post do %>
+    <label for="name">Name</label>
+    <input id="name" name="name" maxlength="100" required value="<%= @values[:name] %>">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" maxlength="254" required value="<%= @values[:email] %>">
+    <label for="organisation">Organisation <span class="muted">(optional)</span></label>
+    <input id="organisation" name="organisation" maxlength="120" value="<%= @values[:organisation] %>">
+    <label for="reason">What would you use it for?</label>
+    <textarea id="reason" name="reason" maxlength="1000" required><%= @values[:reason] %></textarea>
+    <button type="submit">Send request</button>
+  <% end %>
+  <p class="muted" style="margin-top:16px">Already have an account? <a href="/login">Log in</a></p>
+<% end %>

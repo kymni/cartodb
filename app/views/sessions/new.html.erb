@@ -45,9 +45,11 @@
                       <div class="Sessions-fieldError js-Sessions-fieldError" data-content="<%= @login_error %>">!</div>
                     <% end %>
 
+                    <% if Carto::ProxyGuard.password_resets_enabled? %>
                     <div class="Sessions-inputLinkAside">
                       <%= link_to 'Forgot?', forget_password_url(organization_name: @organization.try(:name)) %>
                     </div>
+                    <% end %>
                   </div>
 
                   <div class="Sessions-field">
@@ -97,6 +99,14 @@
       <div class="u-inner">
         <div class="Sessions-notloggedin is-active">
           <p class="Sessions-text Sessions-text--footer u-txt-center u-altTextColor">Don't have an account yet? <%= link_to 'Sign up here', organization_signup_url %></p>
+        </div>
+      </div>
+    </footer>
+  <% else %>
+    <footer class="Sessions-footer">
+      <div class="u-inner">
+        <div class="Sessions-notloggedin is-active">
+          <p class="Sessions-text Sessions-text--footer u-txt-center u-altTextColor">Don't have an account? <%= link_to 'Request access', '/request-access' %></p>
         </div>
       </div>
     </footer>

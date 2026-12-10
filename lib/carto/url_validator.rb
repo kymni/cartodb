@@ -28,20 +28,33 @@ module Carto
       return false
     end
 
+    # vps: loopback, private, link-local, CGNAT, multicast and reserved ranges are always refused,
+    # on top of any configured importer.blacklisted_ip_addr. Every address the name resolves to is
+    # checked, and a name that does not resolve is refused (fail closed).
+    ALWAYS_BLOCKED_RANGES = %w(
+      0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.0.0.0/24
+      192.0.2.0/24 192.168.0.0/16 198.18.0.0/15 198.51.100.0/24 203.0.113.0/24 224.0.0.0/4 240.0.0.0/4
+      ::/128 ::1/128 ::ffff:0:0/96 64:ff9b::/96 100::/64 2001:db8::/32 fc00::/7 fe80::/10 ff00::/8
+    ).map { |range| IPAddr.new(range) }.freeze
+
     def blacklisted_ip?(uri)
-      # The uri includes regularly a hostname and is not directly the IP address
-      # so we need to resolve it to compare it with the IP blacklist
-      return false if blacklisted_ip_ranges.empty?
+      host = uri.host.to_s.sub(/\A\[(.*)\]\z/, '\\1')
+      return true if host.empty?
 
-      begin
-        uri_ip = IPAddr.new(Resolv.getaddress(uri.host))
-      rescue Resolv::ResolvError, Resolv::ResolvTimeout
-        return false
-      rescue IPAddr::AddressFamilyError, IPAddr::InvalidAddressError
-        raise InvalidUrlError, str
+      addresses = begin
+        [IPAddr.new(host)]
+      rescue IPAddr::Error
+        Resolv.getaddresses(host).map { |ip| IPAddr.new(ip) }
       end
+      return true if addresses.empty?
 
-      blacklisted_ip_ranges.any? { |ip_range| ip_range.include?(uri_ip) }
+      ranges = ALWAYS_BLOCKED_RANGES + blacklisted_ip_ranges
+      addresses.map { |ip| ip.ipv4_mapped? ? ip.native : ip }.any? do |ip|
+        # same family only: Ruby's IPAddr#include? maps IPv4 into ::ffff:0:0/96 otherwise
+        ranges.any? { |range| range.family == ip.family && range.include?(ip) }
+      end
+    rescue IPAddr::Error, Resolv::ResolvError, Resolv::ResolvTimeout
+      true
     end
 
     def blacklisted_ip_ranges

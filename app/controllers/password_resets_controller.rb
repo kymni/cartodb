@@ -2,6 +2,8 @@ class PasswordResetsController < ApplicationController
 
   layout "frontend"
 
+  # vps: resets need outgoing mail; without a configured mailer the pages are not served
+  before_action { render_404 unless Carto::ProxyGuard.password_resets_enabled? }
   before_action :load_organization_from_request, only: [:new, :create, :sent, :changed]
   before_action :load_user_and_organization, only: [:edit, :update]
   after_action :set_referrer_policy

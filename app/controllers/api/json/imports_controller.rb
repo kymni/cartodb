@@ -35,8 +35,12 @@ class Api::Json::ImportsController < Api::ApplicationController
 
         options = default_creation_options
 
+        if (params[:url].present? || params[:connector].present?) && !Carto::ProxyGuard.remote_sources_enabled?
+          return render_jsonp({ errors: { imports: 'Importing from URLs and connectors is disabled on this server' } }, 403)
+        end
+
         if params[:url].present?
-          validate_url!(params.fetch(:url)) unless Rails.env.development? || Rails.env.test?
+          validate_url!(params.fetch(:url))
           options[:data_source] = params.fetch(:url)
         elsif params[:connector].present?
           options[:service_name] = 'connector'

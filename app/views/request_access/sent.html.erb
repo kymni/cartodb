@@ -1,0 +1,5 @@
+<%= render layout: 'request_access/page' do %>
+  <h1>Request sent</h1>
+  <p>Thanks, <%= @values[:name] %>. The administrator will review your request and reply to <strong><%= @values[:email] %></strong>.</p>
+  <p><a href="/login">Back to log in</a></p>
+<% end %>

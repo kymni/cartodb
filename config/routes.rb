@@ -11,10 +11,13 @@ CartoDB::Application.routes.draw do
   get '/[(user/:user_domain)(u/:user_domain)]' => 'admin/pages#public'
   root to: 'admin/pages#index'
 
-  get   '/signup'           => 'signup#signup',     as: :signup
-  post  '/signup'           => 'signup#create',     as: :signup_organization_user
-  get   '(/user/:user_domain)(/u/:user_domain)/signup' => 'signup#signup', as: :signup_subdomainless
-  post  '(/user/:user_domain)(/u/:user_domain)/signup' => 'signup#create',  as: :signup_subdomainless_organization_user
+  # vps: no open sign-up; the sign-up URLs show a "request access" form instead
+  get   '/request-access'   => 'request_access#new',    as: :request_access_form
+  post  '/request-access'   => 'request_access#create', as: :request_access
+  get   '/signup'           => 'request_access#new',    as: :signup
+  post  '/signup'           => 'request_access#create', as: :signup_organization_user
+  get   '(/user/:user_domain)(/u/:user_domain)/signup' => 'request_access#new',    as: :signup_subdomainless
+  post  '(/user/:user_domain)(/u/:user_domain)/signup' => 'request_access#create', as: :signup_subdomainless_organization_user
   get   '(/user/:user_domain)(/u/:user_domain)/signup_http_authentication' => 'signup#create_http_authentication', as: :signup_http_authentication
   get   '(/user/:user_domain)(/u/:user_domain)/signup_http_authentication_in_progress' => 'signup#create_http_authentication_in_progress', as: :signup_http_authentication_in_progress
 

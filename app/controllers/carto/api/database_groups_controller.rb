@@ -143,10 +143,11 @@ module Carto
 
       def authenticate_extension
         raise "missing org_metadata_api configuration" unless Cartodb.config[:org_metadata_api]
+        return head(:not_found) if Carto::ProxyGuard.via_proxy?(request) # vps: in-pod callers only
 
         authenticate_or_request_with_http_basic do |username, password|
-          username == Cartodb.get_config(:org_metadata_api, 'username') &&
-            password == Cartodb.get_config(:org_metadata_api, 'password')
+          Carto::ProxyGuard.secure_equal?(username, Cartodb.get_config(:org_metadata_api, 'username')) &
+            Carto::ProxyGuard.secure_equal?(password, Cartodb.get_config(:org_metadata_api, 'password'))
         end
       end
 
