@@ -19,7 +19,7 @@ module FrontendConfigHelper
       trackjs_app_key:            Cartodb.get_config(:trackjs, 'app_keys', 'editor'),
       google_tag_manager_id:      Cartodb.get_config(:google_tag_manager, 'primary'),
       intercom_app_id:            Cartodb.get_config(:intercom, 'app_id'),
-      upgrade_url:                cartodb_com_hosted? || user.nil? ? false : user.try(:upgrade_url, request.protocol).to_s,
+      upgrade_url:                cartodb_com_hosted? || user.nil? ? '' : user.try(:upgrade_url, request.protocol).to_s, # vps: '' not false (Vue prop is String)
     }
 
     if user.present?
